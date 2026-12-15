@@ -4,6 +4,8 @@ from typing import List, Tuple
 class Manager:
     def __init__(self, parameters: Parameters):
         self.parameters = parameters 
+        self.min_transfer_amount_pln: float = parameters.min_transfer_amount_pln
+        self.max_transfer_amount_pln: float = parameters.max_transfer_amount_pln
 
         self.apartments = {}
         self.tenants = {}
@@ -11,6 +13,37 @@ class Manager:
         self.bills = []
        
         self.load_data()
+
+    def set_transfer_limits(self, min_amount_pln:float, max_amount_pln: float)->bool:
+        if min_amount_pln < 0 or max_amount_pln < 0:
+            raise ValueError("Transfer limits must be non-negative")
+        if min_amount_pln > max_amount_pln:
+            raise ValueError("Minimum transfer amount cannot exceed maximum transfer amount")
+        self.min_transfer_amount_pln = min_amount_pln
+        self.max_transfer_amount_pln = max_amount_pln
+        return True
+
+    def validate_transfers(self)->bool:
+        min_limit = self.min_transfer_amount_pln
+        max_limit = self.max_transfer_amount_pln
+
+        if min_limit < 0 or max_limit < 0:
+            raise ValueError("Transfer limits must be non-negative")
+        if min_limit > max_limit:
+            raise ValueError("Minimum transfer amount cannot exceed maximum transfer amount")
+
+        for idx, transfer in enumerate(self.transfers):
+            value = abs(transfer.amount_pln)
+            if value < min_limit:
+                raise ValueError(f"Transfer #{idx} ({transfer.tenant}, {transfer.date}): "
+                    f"amount {transfer.amount_pln:.2f} PLN (|amount|={value:.2f} PLN) "
+                    f"is below minimum {min_limit:.2f} PLN.")
+            elif value > max_limit:
+                raise ValueError(f"Transfer #{idx} ({transfer.tenant}, {transfer.date}): "
+                    f"amount {transfer.amount_pln:.2f} PLN (|amount|={value:.2f} PLN) "
+                    f"exceeds maximum {max_limit:.2f} PLN.")
+
+        return True
 
     def load_data(self):
         self.apartments = Apartment.from_json_file(self.parameters.apartments_json_path)
