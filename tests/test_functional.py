@@ -1,4 +1,3 @@
-from src import manager
 from src.models import Bill, Parameters, TenantSettlement, ApartmentSettlement, Transfer
 from src.manager import Manager
 
@@ -90,16 +89,17 @@ def test_apartment_has_any_bills():
 def test_validate_amount():
     manager = Manager(Parameters())
 
-    assert manager.set_transfer_limits(3, -4) is None
-    assert manager.set_transfer_limits(100, 50) is None
-    assert manager.set_transfer_limits("test", 200) is None
-    
-    assert manager.validate_amount() == True
+    assert manager.set_transfer_limits(3, -4) == False
+    assert manager.set_transfer_limits(100, 50) == False
+    assert manager.set_transfer_limits(100, 200) == True
+    assert manager.set_transfer_limits("test", 200) == False
+
+    assert manager.validate_amount() == (True,None)
     manager.transfers[-1].amount_pln = 0
-    assert manager.validate_amount() == False
+    assert manager.validate_amount() == (False,"Błąd przelew poniżej minimalnej kwoty")
     manager.transfers[-1].amount_pln = 100000
-    assert manager.validate_amount() == False
+    assert manager.validate_amount() == (False, "Błąd przelew powyżej maksymalnej kwoty")
     manager.transfers[-1].amount_pln = -500
-    assert manager.validate_amount() == False
+    assert manager.validate_amount() == (False, "Błąd przelew o ujemnej wartości")
     manager.transfers[-1].amount_pln = "test"
-    assert manager.validate_amount() == False
+    assert manager.validate_amount() == (False, "Błąd wartość nie jest liczbą")
