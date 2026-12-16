@@ -92,13 +92,15 @@ def test_validate_amount():
     manager = Manager(Parameters())
 
     assert manager.set_transfer_limits(100, 200) == True
-    assert manager.validate_amount() == True
+    with pytest.raises(ValueError):
+        manager.validate_amount()
     with pytest.raises(ValueError):
         manager.set_transfer_limits(3, -4)
     with pytest.raises(ValueError):
         manager.set_transfer_limits(100, 50)
     with pytest.raises(ValueError):
         manager.set_transfer_limits("test", 200)
+    manager.set_transfer_limits(100, 20000)
     manager.transfers[-1].amount_pln = 0
     with pytest.raises(ValueError):
         manager.validate_amount()
