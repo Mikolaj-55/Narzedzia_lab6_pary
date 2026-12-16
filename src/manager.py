@@ -4,8 +4,6 @@ from typing import List, Tuple
 class Manager:
     def __init__(self, parameters: Parameters):
         self.parameters = parameters 
-        self.min_transfer_amount_pln: float = parameters.min_transfer_amount_pln
-        self.max_transfer_amount_pln: float = parameters.max_transfer_amount_pln
 
         self.apartments = {}
         self.tenants = {}
