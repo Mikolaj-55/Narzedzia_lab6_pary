@@ -15,6 +15,9 @@ class Manager:
         self.load_data()
 
     def set_transfer_limits(self, min_amount_pln:float, max_amount_pln: float)->bool:
+
+        if not (isinstance(min_amount_pln, (float,int)) and isinstance(max_amount_pln,(float,int))):
+            raise ValueError("Transfer limits have to be a float or integer")
         if min_amount_pln < 0 or max_amount_pln < 0:
             raise ValueError("Transfer limits must be non-negative")
         if min_amount_pln > max_amount_pln:
@@ -23,7 +26,7 @@ class Manager:
         self.max_transfer_amount_pln = max_amount_pln
         return True
 
-    def validate_transfers(self)->bool:
+    def validate_amount(self)->bool:
         min_limit = self.min_transfer_amount_pln
         max_limit = self.max_transfer_amount_pln
 
@@ -33,7 +36,7 @@ class Manager:
             raise ValueError("Minimum transfer amount cannot exceed maximum transfer amount")
 
         for idx, transfer in enumerate(self.transfers):
-            value = abs(transfer.amount_pln)
+            value = float(transfer.amount_pln)
             if value < min_limit:
                 raise ValueError(f"Transfer #{idx} ({transfer.tenant}, {transfer.date}): "
                     f"amount {transfer.amount_pln:.2f} PLN (|amount|={value:.2f} PLN) "
